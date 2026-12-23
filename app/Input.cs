@@ -159,7 +159,18 @@ public sealed class Input : IDisposable
             await Glide(x, y, ct);
             (uint d, uint u) = button switch { "right" => (0x8u, 0x10u), "middle" => (0x20u, 0x40u), _ => (0x2u, 0x4u) };
             var held = mods.Select(Keys.Code).ToArray();
-            Send([.. held.Select(k => Key(k, false)), .. Enumerable.Range(0, Math.Clamp(count, 1, 3)).SelectMany(_ => new[] { Mouse(d), Mouse(u) }), .. held.Reverse().Select(k => Key(k, true))]);
+            if (held.Length > 0) Send([.. held.Select(k => Key(k, false))]);
+            try
+            {
+                for (int i = 0; i < Math.Clamp(count, 1, 3); i++)
+                {
+                    // Held for a moment, as a person would: some programs miss an instant click.
+                    Send(Mouse(d));
+                    try { await Task.Delay(24, CancellationToken.None); } finally { Send(Mouse(u)); }
+                    if (count > 1) await Task.Delay(24, CancellationToken.None);
+                }
+            }
+            finally { if (held.Length > 0) Send([.. held.Reverse().Select(k => Key(k, true))]); }
         }, ct);
     }
 

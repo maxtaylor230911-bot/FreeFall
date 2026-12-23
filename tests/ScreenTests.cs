@@ -23,7 +23,8 @@ public abstract class OnHiddenDesktop : IFace, IDisposable
 
     protected OnHiddenDesktop()
     {
-        Assert.SkipUnless(Hidden, "Run through tests/hidden.ps1");
+        // Only RealInputTests may ever run in front of someone, and only when they have said the PC is free.
+        Assert.SkipUnless(this is RealInputTests ? !Hidden && Environment.GetEnvironmentVariable("FREEFALL_REAL_INPUT") == "1" : Hidden, "Run through tests/hidden.ps1");
         Settings.DataDir = Directory.CreateTempSubdirectory("ff").FullName;
         File.WriteAllText(_log, "");
         _app = Process.Start(new ProcessStartInfo(TargetExe, $"\"{_log}\"") { UseShellExecute = false });

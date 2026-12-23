@@ -18,6 +18,7 @@ public partial class App : Application, IFace
     System.Windows.Forms.NotifyIcon? _tray;
     SettingsWindow? _settingsWindow;
     string _client = "", _lastState = "";
+    volatile bool _talkHeld;
 
     public Settings Settings { get; } = Settings.Load();
     public Session Session { get; private set; } = null!;
@@ -41,7 +42,12 @@ public partial class App : Application, IFace
         Bar = new(this);
         new WindowInteropHelper(Bar).EnsureHandle();
         input.DoubleEscape += StopTask;
-        input.PushToTalk += down => _ = Task.Run(() => { if (down) _ = MicOn(); else Voice.Stop(); });
+        input.PushToTalk += down =>
+        {
+            if (down == _talkHeld) return; // a held key repeats
+            _talkHeld = down;
+            _ = Task.Run(() => { if (down) _ = MicOn(); else Voice.Stop(); });
+        };
         input.StartHooks();
         Session.Changed += () => Dispatcher.BeginInvoke(OnChanged);
         Session.Terminal += Handoff;
@@ -154,7 +160,13 @@ public partial class App : Application, IFace
 
     async Task MicOn()
     {
-        try { await Voice.Start(); await Dispatcher.BeginInvoke(() => { if (Voice.Listening) Bar.Note(""); Bar.Summon(false); }); }
+        try
+        {
+            await Voice.Start();
+            // The key may have been let go while the microphone was still opening.
+            if (Settings.MicMode == "hold" && !_talkHeld) { Voice.Stop(); return; }
+            await Dispatcher.BeginInvoke(() => { if (Voice.Listening) Bar.Note(""); Bar.Summon(false); });
+        }
         catch (ToolError e) { await Dispatcher.BeginInvoke(() => Bar.Note(e.Message)); }
         catch (Exception e) { ActionLog.Write("crash", e.ToString()); await Dispatcher.BeginInvoke(() => Bar.Note("Speech recognition could not start: " + e.Message)); }
     }

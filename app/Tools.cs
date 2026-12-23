@@ -417,11 +417,13 @@ public sealed class ToolBox(Session session, Settings settings, Screen screen, U
                     if (n.Rect.IsEmpty) throw new ToolError($"{Label(n)} has no visible position, so it can't be clicked.");
                     await Raise(n.Window, ct);
                     n = uia.Refresh(n);
+                    await Clear(n.Window, Mid(n.Rect));
                     await Pointer(() => input.Click(Mid(n.Rect).X, Mid(n.Rect).Y, button, count, hold, ct), Mid(n.Rect));
                     return $"Clicked {Label(n)}.";
                 }
                 var p = PointOf(s);
                 if (_shotWindow != 0) { await Raise(_shotWindow, ct); _target = _shotWindow; }
+                if (_shotWindow != 0) await Clear(_shotWindow, p);
                 var (under, app, title) = await Under(p);
                 if (button == "left")
                     foreach (var u in under)
@@ -613,7 +615,7 @@ public sealed class ToolBox(Session session, Settings settings, Screen screen, U
                 await Raise(n.Window, ct);
                 uia.Focus(n);
                 await Task.Delay(40, ct);
-                if (uia.Focused() is not { Focused: true } f || !f.Rect.Equals(n.Rect)) { var m = Mid(uia.Refresh(n).Rect); await Pointer(() => input.Click(m.X, m.Y, "left", 1, [], ct), m); }
+                if (uia.Focused() is not { Focused: true } f || !f.Rect.Equals(n.Rect)) { var m = Mid(uia.Refresh(n).Rect); await Clear(n.Window, m); await Pointer(() => input.Click(m.X, m.Y, "left", 1, [], ct), m); }
                 if (mode == "replace" && now.Length > 0) await input.Press("ctrl+a", 1, ct);
             }
             said = $" in {Label(n)}";
@@ -641,6 +643,20 @@ public sealed class ToolBox(Session session, Settings settings, Screen screen, U
 
     static string Label(Node n) => $"{n.Type} \"{Text.Clip(n.Name.Length > 0 ? n.Name : "e" + n.Id, 50)}\"";
     static POINT Mid(RECT r) => new((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2);
+
+    /// <summary>Makes sure the mouse would land in the intended app, not in something lying on top of it.</summary>
+    async Task Clear(nint window, POINT p)
+    {
+        await session.StepAside(true);
+        try
+        {
+            var top = Native.GetAncestor(Native.WindowFromPoint(p), 2);
+            if (top == 0 || Native.Pid(top) == Native.Pid(window)) return;
+            var over = Screen.Info(top);
+            throw new ToolError($"{(over is null || screen.IsHidden(over.Process) ? "Another window" : $"\"{Text.Clip(over.Title.Length > 0 ? over.Title : over.Process, 50)}\"")} is covering that spot, so nothing was clicked. Move or minimize it, or tell the user.");
+        }
+        finally { await session.StepAside(false); }
+    }
 
     async Task<(List<Node> Nodes, string App, string Title)> Under(POINT p)
     {
@@ -748,6 +764,7 @@ public sealed class ToolBox(Session session, Settings settings, Screen screen, U
                 marks.Add(new(Str(m, "kind") ?? "circle", area, to, Str(m, "text") ?? "", Str(m, "color") ?? ""));
             }
         if (a.TryGetProperty("style", out var st) && st.ValueKind == JsonValueKind.Object) session.Restyle(Str(st, "text"), Str(st, "background"), Num(st, "size"));
+        ActionLog.Write("draw", new { clear = Flag(a, "clear"), marks = marks.Select(m => $"{m.Kind} {m.Text}".Trim()) });
         session.Draw(Flag(a, "clear"), marks);
         return new(marks.Count > 0 ? "Drawn." : "Done.");
     }
