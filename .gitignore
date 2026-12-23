@@ -1,0 +1,8 @@
+bin/
+obj/
+/dist/
+/.claude-plugin/types/
+*.user
+.vs/
+TestResults/
+tsconfig.json

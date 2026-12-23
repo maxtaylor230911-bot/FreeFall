@@ -1,0 +1,9 @@
+{
+  "name": "freefall",
+  "version": "0.1.0",
+  "description": "A button above the prompt that lets Claude control your Windows PC by voice or text, and asks before anything risky.",
+  "author": { "name": "maxtaylor230911-bot" },
+  "homepage": "https://github.com/maxtaylor230911-bot/FreeFall",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

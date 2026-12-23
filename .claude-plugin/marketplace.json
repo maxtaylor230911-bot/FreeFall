@@ -1,0 +1,14 @@
+{
+  "name": "freefall",
+  "description": "FreeFall: control your Windows PC by voice or text, from Claude Code.",
+  "owner": {
+    "name": "maxtaylor230911-bot"
+  },
+  "plugins": [
+    {
+      "name": "freefall",
+      "source": "./",
+      "description": "Control your Windows PC by voice or text, from Claude Code."
+    }
+  ]
+}

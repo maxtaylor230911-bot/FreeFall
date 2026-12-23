@@ -1,0 +1,85 @@
+<Window x:Class="FreeFall.UI.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FreeFall settings" Width="720" Height="560" MinWidth="600" MinHeight="440" WindowStartupLocation="CenterScreen" FontFamily="{StaticResource Ui}" FontSize="13" Icon="pack://application:,,,/FreeFall;component/freefall.ico"
+        Background="{DynamicResource Back}" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style x:Key="H" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,14"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+    <Style x:Key="L" TargetType="TextBlock"><Setter Property="Margin" Value="0,14,0,5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+    <Style x:Key="N" TargetType="TextBlock"><Setter Property="Margin" Value="0,5,0,0"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="{DynamicResource Dim}"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}"><Setter Property="Margin" Value="0,3"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+    <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Margin" Value="0,3"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Background="{DynamicResource Soft}">
+      <ListBox x:Name="Nav" ItemContainerStyle="{StaticResource Section}" Background="Transparent" BorderThickness="0" Margin="6,10" SelectionChanged="OnNav" AutomationProperties.Name="Sections">
+        <ListBoxItem Content="General" IsSelected="True"/><ListBoxItem Content="Approval"/><ListBoxItem Content="Voice"/><ListBoxItem Content="Privacy"/><ListBoxItem Content="Activity"/>
+      </ListBox>
+    </Border>
+    <Grid Grid.Column="1" x:Name="Pages">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24,18,24,24">
+        <TextBlock Text="General" Style="{StaticResource H}"/>
+        <TextBlock Text="Claude model" Style="{StaticResource L}" Margin="0,0,0,5"/>
+        <RadioButton x:Name="ModelHaiku" GroupName="m" Content="Haiku: quickest, lightest on your usage"/>
+        <RadioButton x:Name="ModelSonnet" GroupName="m" Content="Sonnet: good at most things"/>
+        <RadioButton x:Name="ModelOpus" GroupName="m" Content="Opus: best at hard, many-step work, heaviest on your usage"/>
+        <TextBlock Text="Action speed" Style="{StaticResource L}"/>
+        <RadioButton x:Name="SpeedDeliberate" GroupName="s" Content="Deliberate: easy to follow"/>
+        <RadioButton x:Name="SpeedBalanced" GroupName="s" Content="Balanced"/>
+        <RadioButton x:Name="SpeedFast" GroupName="s" Content="Fast"/>
+        <TextBlock Text="Mouse" Style="{StaticResource L}"/>
+        <CheckBox x:Name="KeepPointer" Content="Leave my pointer alone where possible"/>
+        <TextBlock Style="{StaticResource N}" Text="FreeFall presses most buttons and fills most fields directly, so you can keep using the mouse. Turn this off to see the pointer make every click."/>
+        <TextBlock Text="Shortcut to open FreeFall" Style="{StaticResource L}"/>
+        <TextBox x:Name="Shortcut" Width="220" HorizontalAlignment="Left" IsReadOnly="True" Padding="6,4" PreviewKeyDown="OnShortcut" AutomationProperties.Name="Shortcut to open FreeFall"/>
+        <TextBlock x:Name="ShortcutNote" Style="{StaticResource N}" Text="Click the box, then press the keys you want."/>
+        <TextBlock Text="Standing instructions" Style="{StaticResource L}"/>
+        <TextBox x:Name="Instructions" AcceptsReturn="True" TextWrapping="Wrap" Height="92" Padding="6,5" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Standing instructions"/>
+        <TextBlock Style="{StaticResource N}" Text="For example: Use Outlook for email. Save downloads to D:\Work."/>
+      </StackPanel></ScrollViewer>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel Margin="24,18,24,24">
+        <TextBlock Text="Approval" Style="{StaticResource H}"/>
+        <RadioButton x:Name="AskImpactful" GroupName="a" Content="Ask before anything harmful, public or hard to undo"/>
+        <RadioButton x:Name="AskEvery" GroupName="a" Content="Ask before every change"/>
+        <TextBlock Style="{StaticResource N}" Margin="0,12,0,0" Text="FreeFall always asks before paying, sending, publishing, deleting, installing, signing out, agreeing to terms, changing system settings, or running any command that does more than read. These checks are built into the app and can't be turned off by Claude or by anything on the screen."/>
+        <TextBlock Style="{StaticResource N}" Margin="0,8,0,0" Text="They recognise English wording. In other languages FreeFall relies more on Claude to notice a risky button, so &quot;Ask before every change&quot; is the safer choice."/>
+        <TextBlock Style="{StaticResource N}" Margin="0,8,0,0" Text="FreeFall never types passwords."/>
+      </StackPanel></ScrollViewer>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel Margin="24,18,24,24">
+        <TextBlock Text="Voice" Style="{StaticResource H}"/>
+        <TextBlock Text="Microphone" Style="{StaticResource L}" Margin="0,0,0,5"/>
+        <ComboBox x:Name="Mics" Width="340" HorizontalAlignment="Left" AutomationProperties.Name="Microphone"/>
+        <TextBlock Text="When to listen" Style="{StaticResource L}"/>
+        <RadioButton x:Name="MicOpen" GroupName="v" Content="Until I mute it"/>
+        <StackPanel Orientation="Horizontal"><RadioButton x:Name="MicHold" GroupName="v" Content="Only while I hold" VerticalAlignment="Center"/><ComboBox x:Name="TalkKey" Margin="8,0,0,0" MinWidth="90" AutomationProperties.Name="Talk key"/></StackPanel>
+        <TextBlock Style="{StaticResource N}" Text="Hold a key if there is music, a call or other people nearby. An open microphone mutes itself after 10 minutes of quiet."/>
+        <TextBlock Text="Speech recognition" Style="{StaticResource L}"/>
+        <RadioButton x:Name="SpeechFast" GroupName="r" Content="Fast (60 MB)"/>
+        <RadioButton x:Name="SpeechAccurate" GroupName="r" Content="Accurate (190 MB): better with names and accents"/>
+        <CheckBox x:Name="English" Content="I only speak English to it" Margin="0,8,0,0"/>
+        <TextBlock Style="{StaticResource N}" Text="Speech is turned into text on this PC. Audio is never saved or sent anywhere, and listening uses none of your Claude usage."/>
+      </StackPanel></ScrollViewer>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel Margin="24,18,24,24">
+        <TextBlock Text="Privacy" Style="{StaticResource H}"/>
+        <TextBlock Text="Hidden apps" Style="{StaticResource L}" Margin="0,0,0,5"/>
+        <TextBox x:Name="Hidden" AcceptsReturn="True" Height="130" Padding="6,5" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Hidden apps"/>
+        <TextBlock Style="{StaticResource N}" Text="One program name per line, such as KeePass. FreeFall can't see or use these. In pictures of the whole screen they are blacked out before anything leaves this PC."/>
+        <TextBlock Text="What is sent" Style="{StaticResource L}"/>
+        <TextBlock Style="{StaticResource N}" Margin="0" Text="While FreeFall works on a request, the text and controls of the window in use, the titles of open windows, and pictures when needed go to Claude through your own Claude Code login. Nothing is sent while it is idle, listening or watching."/>
+        <TextBlock Text="Memory" Style="{StaticResource L}"/>
+        <TextBox x:Name="Facts" AcceptsReturn="True" TextWrapping="Wrap" Height="80" Padding="6,5" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Remembered facts"/>
+        <TextBlock Style="{StaticResource N}" Text="Things you asked FreeFall to remember, one per line. Edit or delete them here."/>
+      </StackPanel></ScrollViewer>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel Margin="24,18,24,24">
+        <TextBlock Text="Activity" Style="{StaticResource H}"/>
+        <TextBlock x:Name="UsageText" TextWrapping="Wrap" LineHeight="20"/>
+        <TextBlock Style="{StaticResource N}" Text="FreeFall shares the usage limits of your Claude plan with Claude Code. Type /usage in Claude Code to see what is left."/>
+        <TextBlock Text="Records" Style="{StaticResource L}"/>
+        <TextBlock Style="{StaticResource N}" Margin="0,0,0,10" Text="Every action and approval is written to a log on this PC and kept for 14 days. Files FreeFall overwrites are copied to the backups folder first, also for 14 days."/>
+        <StackPanel Orientation="Horizontal"><Button Content="Open log folder" Style="{StaticResource Plain}" Click="OnLogs"/><Button Content="Open backups" Style="{StaticResource Plain}" Margin="8,0,0,0" Click="OnBackups"/></StackPanel>
+        <TextBlock Text="Conversation" Style="{StaticResource L}"/>
+        <Button Content="Start afresh" Style="{StaticResource Plain}" HorizontalAlignment="Left" Click="OnForget"/>
+        <TextBlock Style="{StaticResource N}" Text="Clears what this session has seen and any &quot;Allow similar&quot; choices."/>
+      </StackPanel></ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>
